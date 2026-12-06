@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ba-main-m-py02-r2
+  namespace: deployflow-test
+  labels: &id001
+    app.kubernetes.io/name: ba-main-m-py02-r2
+    app.kubernetes.io/managed-by: deployflow
+    app.kubernetes.io/instance: 0a1ca196-9b9d-4ba5-861c-a62a42f7c021
+spec:
+  replicas: 1
+  selector:
+    matchLabels: *id001
+  template:
+    metadata:
+      labels: *id001
+      annotations:
+        deployflow.io/config-sha256: 4b46947ef4c4c2778ac42b49d8cc94da010087c992f79b81f20ab0da301b350d
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: ba-main-m-py02-r2
+        image: ghcr.io/damibegud/m-py02-interval-planner:8840f6f0bde69366297786f6af043f2bbab6314a
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8202
+          name: http
+        envFrom:
+        - configMapRef:
+            name: ba-main-m-py02-r2-config
+        env: []
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 100m
+            memory: 128Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        readinessProbe:
+          httpGet:
+            path: /health/live
+            port: http
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: http
